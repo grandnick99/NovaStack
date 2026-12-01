@@ -13,6 +13,9 @@ vite.config.d.ts
 .env.*
 !.env.example
 
+# Local Cloudflare dev state (wrangler dev), may hold test form data
+.wrangler
+
 # Editor/OS
 .DS_Store
 .vscode/*

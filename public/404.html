@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#070A16" />
+    <title>Seite nicht gefunden · NovaStack</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Served by Cloudflare with status 404 for every unknown path
+         (wrangler.toml: not_found_handling = "404-page"). Deliberately plain
+         HTML without the React bundle: it must work on its own. -->
+    <style>
+      @font-face { font-family: "Sora"; src: url("/fonts/Sora-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+      @font-face { font-family: "Inter"; src: url("/fonts/Inter-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: "Inter"; src: url("/fonts/Inter-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+      @font-face { font-family: "Space Grotesk"; src: url("/fonts/SpaceGrotesk-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+      :root {
+        color-scheme: dark;
+        --ink: #070a16;
+        --paper: #eaf0fb;
+        --muted: rgba(234, 240, 251, 0.7);
+        --sky: #68a1eb;
+        --azure: #3a74cc;
+        --line: rgba(104, 161, 235, 0.28);
+      }
+      * { box-sizing: border-box; }
+      html, body { min-height: 100%; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding-block: 40px;
+        padding-left: max(20px, env(safe-area-inset-left));
+        padding-right: max(20px, env(safe-area-inset-right));
+        background: radial-gradient(ellipse 90% 60% at 50% 0%, #0e1f4d 0%, var(--ink) 62%) var(--ink);
+        color: var(--paper);
+        font: 400 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main { width: 100%; max-width: 34rem; display: grid; gap: 20px; }
+      .brand {
+        display: inline-flex; align-items: center; gap: 10px; width: fit-content;
+        color: var(--paper); text-decoration: none;
+        font: 800 22px/1 Sora, system-ui, sans-serif; letter-spacing: -0.01em;
+      }
+      .brand img { width: 30px; height: 30px; border-radius: 8px; }
+      .brand .word span { color: var(--sky); font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 500; }
+      .code { font: 500 13px/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sky); margin-top: 12px; }
+      h1 { margin: 0; font: 800 clamp(32px, 7vw, 46px)/1.08 Sora, system-ui, sans-serif; letter-spacing: -0.02em; text-wrap: balance; }
+      p { margin: 0; color: var(--muted); }
+      nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+      nav a {
+        display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px;
+        border: 1px solid var(--line); border-radius: 999px;
+        color: var(--paper); text-decoration: none; font: 500 15px/1 Inter, system-ui, sans-serif;
+      }
+      nav a:hover { border-color: var(--sky); }
+      nav a.primary { background: linear-gradient(180deg, #4c86da, var(--azure)); border-color: transparent; color: #fff; }
+      a:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
+      .small { font-size: 14px; }
+      .small a { color: var(--sky); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30" /><span class="word">Nova<span>Stack</span></span></a>
+      <p class="code">Fehler 404</p>
+      <h1>Diese Seite gibt es nicht.</h1>
+      <p>Vielleicht hat sich ein Tippfehler eingeschlichen, oder der Link ist veraltet. Hier geht es weiter:</p>
+      <nav aria-label="Weiter zu">
+        <a class="primary" href="/">Zur Startseite</a>
+        <a href="/#leistungen">Leistungen</a>
+        <a href="/#termin">Beratung buchen</a>
+      </nav>
+      <p class="small">Oder schreiben Sie uns: <a href="mailto:info@novastackstudio.de">info@novastackstudio.de</a></p>
+      <p class="small" lang="en">Page not found. <a href="/">Go to the homepage</a>.</p>
+    </main>
+  </body>
+</html>

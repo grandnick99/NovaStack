@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 
 /**
  * Minimal path-based router — just enough for the legal pages
- * (/impressum, /datenschutz) without pulling in a routing library.
+ * (/impressum, /datenschutz) and /fragebogen without pulling in a routing
+ * library.
  *
- * Cloudflare Pages serves index.html for these paths via public/_redirects,
- * so a hard refresh on /impressum still loads the app.
+ * The worker (worker/index.ts, SPA_ROUTES) answers these paths with
+ * index.html, so a hard refresh on /impressum still loads the app. Unknown
+ * paths get public/404.html with status 404 — when adding a page here, add
+ * its path to SPA_ROUTES too.
  */
 
 /** Current pathname, kept in sync with browser back/forward + navigate(). */

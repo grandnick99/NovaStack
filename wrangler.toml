@@ -5,7 +5,12 @@ main = "worker/index.ts"
 [assets]
 directory = "dist"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
+# Unknown paths get public/404.html with status 404. The worker answers the
+# client-side router's pages (/, /impressum, …) with index.html itself.
+not_found_handling = "404-page"
+# Run worker/index.ts for every request, static files included, so the
+# https/www redirects and security headers apply everywhere.
+run_worker_first = true
 
 # Append-only server-side consent-proof log (DSGVO Art. 7 Abs. 1), see
 # src/lib/consentLog.ts and functions/api/consent-log.ts.
