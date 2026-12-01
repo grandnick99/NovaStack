@@ -42,15 +42,24 @@ function ServiceGlyph({ kind }: { kind: string }) {
       </svg>
     );
   }
-  // marketing
+  // software & apps ("sw"): a desktop window beside a phone, over a code mark
   return (
     <svg viewBox="0 0 120 120" className="h-full w-full" fill="none">
-      <path d="M22 92 H100" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
-      <rect x="30" y="66" width="14" height="24" rx="3" fill="#3A74CC" opacity="0.5" />
-      <rect x="52" y="50" width="14" height="40" rx="3" fill="#68A1EB" opacity="0.55" />
-      <rect x="74" y="34" width="14" height="56" rx="3" fill="#CFE0FB" opacity="0.7" />
-      <path d="M28 56 L52 44 L74 30 L96 20" stroke="#68A1EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M84 20 H96 V32" stroke="#68A1EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="10" y="26" width="70" height="56" rx="6" stroke={stroke} strokeWidth="2" />
+      <path d="M10 37 H80" stroke={stroke} strokeWidth="2" />
+      <circle cx="17" cy="31.5" r="1.8" fill="#68A1EB" />
+      <circle cx="23" cy="31.5" r="1.8" fill="#3A74CC" />
+      <path d="M28 37 V82" stroke={stroke} strokeWidth="1.5" opacity="0.6" />
+      <path d="M15 46 H23 M15 54 H23 M15 62 H23" stroke="#68A1EB" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M35 47 H72 M35 56 H66 M35 65 H70" stroke={stroke} strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+      <rect x="86" y="36" width="26" height="48" rx="6" stroke={stroke} strokeWidth="2" />
+      <path d="M95 41 H103" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
+      <rect x="91" y="48" width="7" height="7" rx="2" fill="#68A1EB" opacity="0.7" />
+      <rect x="100" y="48" width="7" height="7" rx="2" fill="#3A74CC" opacity="0.85" />
+      <rect x="91" y="58" width="7" height="7" rx="2" fill="#CFE0FB" opacity="0.6" />
+      <rect x="100" y="58" width="7" height="7" rx="2" fill="#68A1EB" opacity="0.4" />
+      <path d="M96 78 H102" stroke={stroke} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+      <path d="M50 104 L44 99 L50 94 M70 94 L76 99 L70 104 M63 92 L57 106" stroke="#68A1EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

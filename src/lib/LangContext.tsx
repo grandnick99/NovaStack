@@ -38,15 +38,15 @@ export function LangProvider({ children }: { children: ReactNode }) {
     // Keep the tab title and description in the visitor's chosen language.
     document.title =
       lang === "de"
-        ? "NovaStack — Webdesign, KI-Integration & Marketing aus Köln"
-        : "NovaStack — Web Design, AI Integration & Marketing from Cologne";
+        ? "NovaStack — Webdesign, Apps, Software & KI aus Köln"
+        : "NovaStack — Web Design, Apps, Software & AI from Cologne";
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(
         "content",
         lang === "de"
-          ? "NovaStack vereint Webdesign, KI-Integration und Marketing in einem präzise abgestimmten System. Beratung buchen."
-          : "NovaStack unites web design, AI integration and marketing into one precisely tuned system. Book a consultation.",
+          ? "NovaStack entwickelt Websites, Apps, Individualsoftware und KI-Automatisierung für Unternehmen. Direkt mit dem Gründer, ohne Agenturkette. Beratung buchen."
+          : "NovaStack builds websites, apps, custom software and AI automation for businesses. Directly with the founder, no agency chain. Book a consultation.",
       );
   }, [lang]);
 

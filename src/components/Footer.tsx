@@ -4,11 +4,7 @@ import { scrollToId } from "../lib/smoothScroll";
 import { navigate } from "../lib/router";
 import Wordmark from "./Wordmark";
 import LangToggle from "./LangToggle";
-
-const CONTACT = {
-  email: "info@novastackstudio.de",
-  phone: "0174 9403905",
-};
+import { CONTACT } from "../content/contact";
 
 export default function Footer() {
   const { t } = useLang();
@@ -102,7 +98,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="text-paper/60 transition-colors hover:text-paper">
+                <a href={CONTACT.phoneHref} className="text-paper/60 transition-colors hover:text-paper">
                   {CONTACT.phone}
                 </a>
               </li>

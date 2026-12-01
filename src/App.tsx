@@ -6,6 +6,7 @@ import Nav from "./components/Nav";
 import Hero from "./components/Hero";
 import Philosophy from "./components/Philosophy";
 import Services from "./components/Services";
+import Pricing from "./components/Pricing";
 import Approach from "./components/Approach";
 import About from "./components/About";
 import Proof from "./components/Proof";
@@ -82,6 +83,7 @@ export default function App() {
             <Hero />
             <Philosophy />
             <Services />
+            <Pricing />
             <Approach />
             <About />
             <Proof />

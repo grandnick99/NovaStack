@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "../lib/LangContext";
+import { dictionaries } from "../content/i18n";
 import SectionLabel from "./ui/SectionLabel";
 import { cx } from "../lib/cx";
 import { EASE } from "../lib/motion";
 import { submitBooking, type BookingPayload } from "../lib/submitBooking";
 import { requestQuestionnaire } from "../lib/questionnaire";
+import { onBookingPrefill, type BookingPrefill } from "../lib/bookingPrefill";
 
 interface FormState {
   services: string[];
@@ -71,6 +73,23 @@ function Field({
 const inputCls =
   "w-full rounded-xl border border-nova-sky/15 bg-nova-ink/40 px-4 py-3 font-sans text-[15px] text-paper placeholder:text-paper/30 outline-none transition-colors duration-200 focus:border-nova-sky/50 focus:bg-nova-ink/60";
 
+/**
+ * Merges a pre-fill (e.g. "Paket anfragen") into the form. The service is
+ * added to whatever the visitor already picked. The message is replaced only
+ * while it is empty or still our own earlier pre-fill — never text the
+ * visitor typed.
+ */
+function applyPrefill(form: FormState, prefill: BookingPrefill, previousPrefill: string): FormState {
+  const ownText = form.message.trim() !== "" && form.message !== previousPrefill;
+  return {
+    ...form,
+    services: form.services.includes(prefill.service)
+      ? form.services
+      : [...form.services, prefill.service],
+    message: ownText ? form.message : prefill.message,
+  };
+}
+
 export default function Booking() {
   const { t } = useLang();
   const b = t.booking;
@@ -81,6 +100,22 @@ export default function Booking() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+
+  // Buttons elsewhere on the page (pricing section) pre-fill the form and
+  // show its first step, so the visitor sees what was chosen.
+  const lastPrefill = useRef("");
+  useEffect(
+    () =>
+      onBookingPrefill((prefill) => {
+        const previous = lastPrefill.current;
+        lastPrefill.current = prefill.message;
+        setForm((f) => applyPrefill(f, prefill, previous));
+        setErrors({});
+        setDir(-1);
+        setStep(0);
+      }),
+    [],
+  );
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -125,6 +160,11 @@ export default function Booking() {
     const lang = document.documentElement.lang || "de";
     const payload: BookingPayload = {
       ...form,
+      // A person reads these in the notification email and in LeadWerk, so
+      // send the German labels instead of internal keys like "sw".
+      services: form.services.map(
+        (key) => dictionaries.de.booking.serviceOptions.find((o) => o.key === key)?.label ?? key,
+      ),
       lang,
       submittedAt: new Date().toISOString(),
     };

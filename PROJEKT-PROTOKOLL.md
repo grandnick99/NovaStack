@@ -1,7 +1,7 @@
 # NovaStack — Projekt-Protokoll (Black Box)
 
 > Vollständiges Gedächtnis des Projekts: was gewollt war, was gebaut wurde, welche Entscheidungen warum fielen, was offen ist und wie bekannte Probleme behoben werden. Gedacht als Nachschlagewerk, falls später Fragen oder Probleme auftauchen.
-> Stand: 11.07.2026 · Gepflegt von Claude · Bei größeren Meilensteinen fortschreiben.
+> Stand: 01.12.2026 · Gepflegt von Claude · Bei größeren Meilensteinen fortschreiben.
 
 ---
 
@@ -158,6 +158,77 @@ Marketing- und Buchungswebsite für **NovaStack** (novastackstudio.de), das Köl
 
 **Ursprünglich bewusst nicht gemacht, dann in dieser Session nachgeholt:** Code kam fertig gebaut aus einer parallelen VS-Code-Session (kein `git commit`/`push`, kein Deploy — Nick wollte es gesammelt über Cowork live schalten lassen). Ich habe: `git status`/`diff` gegen die Protokoll-Beschreibung geprüft (alles wie beschrieben vorhanden), lokalen Build + `wrangler deploy --dry-run` verifiziert, committet und gepusht (Cloudflare Auto-Deploy). Danach `QUESTIONNAIRE_URL` als Runtime-Variable von Nick gesetzt und der komplette 7-Schritte-Flow live im Browser durchgeklickt und verifiziert (s. Status-Zeile oben).
 
+### Phase 20 — Technik-Härtung: HTTPS/www-Weiterleitung, Security-Header, echte 404 (01.12.2026)
+**Gewollt:** Nach einem Business-Review der Seite (Bericht: https://claude.ai/artifact/CDwfvL7Lr5bQ6pHBv7yh3s) die vier P1-Technikbefunde beheben: `http://` leitete nicht auf `https://` um, `www.` lieferte eine Dublette, es gab keine Security-Header, und jede erfundene URL (`/blog`, `/llms.txt` …) lieferte die Startseite mit Status 200 („Soft 404").
+
+**Geliefert:**
+- `wrangler.toml`: `run_worker_first = true` (der Worker läuft jetzt für jede Anfrage, auch für statische Dateien — vorher lieferte Cloudflare passende Dateien inkl. `/` direkt aus, am Worker vorbei) und `not_found_handling = "404-page"` statt `"single-page-application"`.
+- `worker/index.ts` neu gegliedert: (1) `http://` und `www.` → 301 auf `https://novastackstudio.de` in einem Schritt (POST → 308, damit Formulardaten nicht verloren gehen; nur für die Produktions-Hosts, `wrangler dev` auf localhost bleibt unberührt), (2) API-Routen wie bisher, (3) Seiten aus `SPA_ROUTES` (`/`, `/impressum`, `/datenschutz`, `/fragebogen`) → `index.html`, alles andere an den Asset-Layer → Datei oder `public/404.html` mit Status 404, (4) Security-Header auf jeder Antwort: HSTS (1 Jahr, ohne Subdomains), CSP (alles `'self'`, plus die Google-Analytics-Hosts laut Googles CSP-Leitfaden), `nosniff`, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy.
+- `public/404.html`: eigenständige, gebrandete 404-Seite ohne JS-Bundle (Schriften aus `/fonts`).
+- `decidePath()` in `worker/index.ts`: TODO für Nick — Regel für „Beinahe-Treffer" (`/impressum/`, `/Impressum`, alte Abschnitts-URLs wie `/leistungen`). Bis dahin streng: nur exakte Pfade sind Seiten, alles andere 404.
+- `.claude/launch.json`: neue Konfiguration `novastack-worker` (`wrangler dev`, Port 8787) — der einzige Weg, Weiterleitungen, Header und API lokal zu testen; der Vite-Dev-Server umgeht den Worker. Vorher `npm run build` ausführen (dient `dist/` aus).
+- `.gitignore`: `.wrangler` (lokaler KV-Zustand von `wrangler dev`, kann Test-Formulardaten enthalten).
+- `src/lib/router.tsx`: veralteten Kommentar (`public/_redirects`) korrigiert, Hinweis auf `SPA_ROUTES`. Nur Kommentar — das ausgelieferte JS-Bundle ist unverändert (gleicher Hash).
+
+**Verifikation (lokal):** 19 Routing-Fälle gegen den echten Worker-Code (esbuild-Bundle + nachgebauter Asset-Layer) grün. Danach im echten Workers-Runtime (`wrangler dev` 4.124.0): Statuscodes, Header, 304-Caching, gebrandete 404-Seite; Startseite, Impressum und Fragebogen ohne CSP-Verstoß; Google Analytics lädt und läuft nach „Alle akzeptieren" (Test-Build mit Fake-ID `G-TEST000000`, damit keine Testdaten im echten GA-Property landen). Gegenprobe: ein Skript von fremder Domain wird von der CSP blockiert.
+
+**Offen:** Deploy (Push auf `main`) und Live-Check: `curl -sI http://novastackstudio.de/` → 301, securityheaders.com, GA4-Echtzeitbericht nach eigenem Besuch mit Zustimmung (der GA-Collect-Endpunkt ließ sich mit der Fake-ID lokal nicht auslösen).
+
+**Nebenbefund Git:** `.git/index` fehlte, stattdessen lag ein verwaistes `.git/index.lock` vom 07.11.2026, 21:58 Uhr da → Git zeigte alle Dateien als gelöscht und zugleich untracked. Das Arbeitsverzeichnis war identisch mit `HEAD`. Lock gesichert (nicht gelöscht), Index per `git reset` aus `HEAD` neu aufgebaut — nichts verloren.
+
+**Nebenbefund iCloud (wichtig):** Der Projektordner liegt auf dem iCloud-synchronisierten Schreibtisch mit „Mac-Speicher optimieren". 3.478 Dateien (fast alle in `node_modules`) waren ausgelagert („dataless"); jeder Lesezugriff wartet dann auf den Download. `vite build` hing dadurch 5 Min. 22 Sek. bei 0 % CPU — nach dem Herunterladen dauerte derselbe Build 2 Sekunden. Sehr wahrscheinlich auch die Ursache der „Dev-Server wedged"-Probleme (§ 5) und des verschwundenen Git-Index. Empfehlung: Projekt aus iCloud herausziehen (z. B. `~/Developer/novastack-site`) — GitHub ist das Backup.
+
+### Phase 21 — Angebot neu sortiert, eigene Projekte, Gründerkarte, Anruf-Button (01.12.2026)
+**Gewollt:** Aus dem Review umsetzen: Leistungen, Widerspruch „Experten" vs. „Gründer", Referenzen-Abschnitt, Kontakt, Gründer (Porträtfoto liefert Nick nach).
+
+**Geliefert:**
+- Leistungen jetzt **Websites · Individualsoftware & Web-Apps · Automatisierung & KI** (Schlüssel `web` · `sw` · `ai`; `mkt` entfällt). Marketing als eigene Disziplin gestrichen, SEO und Unternehmensprofil als „Google-Sichtbarkeit" in die Website-Leistung integriert. Text der KI-Karte unverändert (Nicks Formulierung aus Phase 12). Neue Software-Glyphe in `Services.tsx`, Marketing-Glyphe entfernt. Mitgezogen: Hero-Unterzeile, Studio-Fakten, Footer-Tagline und -Links, Buchungsoptionen, `<title>`/Description/OG/JSON-LD (plus `telephone`), Tab-Titel je Sprache in `LangContext.tsx`.
+- Buchungs-Payload sendet jetzt deutsche Klartext-Labels statt interner Schlüssel → Mail und LeadWerk zeigen „Website, Individualsoftware" statt „web, sw". Der Fragebogen-Auslöser bleibt am Schlüssel `web`.
+- Philosophie-Text: „Erstgespräch mit unseren Experten" → „direkt mit dem Gründer"; Marketing-Beispiel durch Software ersetzt.
+- Referenzen: Satz „Zertifizierungen und Kundenstimmen folgen…" gestrichen; neuer Block „Erst an uns selbst gebaut." mit drei eigenen Projekten (LeadWerk, diese Website, Projekt-Fragebogen) in `Proof.tsx`, Inhalte in `i18n.ts` (`proof.projects`). Aussagen geprüft, u. a. LeadWerk-Sync live (`/api/leadwerk/pending` → 401, also konfiguriert).
+- Gründer: Karte mit Porträt-Platz (Initialen, bis `FOUNDER_PHOTO` in `About.tsx` gesetzt ist), Kurz-Bio in Ich-Form, LinkedIn-Link (erscheint erst, wenn `FOUNDER_LINKEDIN` gesetzt ist).
+- Kontakt: Anruf-Button im mobilen Header und Anruf-Zeile im mobilen Menü; Kontaktdaten zentral in `src/content/contact.ts`; `tel:`-Links jetzt international (`+49…`, funktioniert auch aus dem Ausland).
+
+**Bewusst nicht geändert:** Hero-Headline und die vier langen Philosophie-/Methodik-Texte. Achtung: Die Methodik-Blöcke („Präzision durch Daten", „Vom Datenpunkt zum Stammkunden") sprechen noch von datengetriebenem Marketing, das keine eigene Leistung mehr ist.
+
+**Offen:** Porträtfoto und LinkedIn-URL von Nick; Bio gegenlesen; WhatsApp-Button nur, wenn die Nummer WhatsApp Business nutzt (dann Datenschutzerklärung ergänzen); echte Online-Terminbuchung (z. B. Cal.com: braucht Konto, Datenschutz-Abschnitt und CSP-Freigabe); Abschnitt „Pakete & Preise" (Preise und USt-Status von Nick).
+
+**Verifikation:** `npm run build` grün (inkl. TypeScript), Dev-Server ohne Konsolenfehler, Desktop (1280 px) und Mobil (375 px) geprüft: Leistungskarten mit neuer Glyphe, Projekte, Gründerkarte, Anruf-Button, mobiles Menü, Buchungsoptionen.
+
+### Phase 22 — Pakete & Preise, Apps & Desktop-Software, Projektblock ausgeblendet (01.12.2026)
+**Gewollt:** Startpreis 1.400 € statt 1.900 €; den vorgeschlagenen Abschnitt „Pakete & Preise" bauen; Block „Aus der eigenen Werkstatt" entfernen, die Idee aber für späteren Inhalt (z. B. Kundenprojekte) behalten; Software-Leistung erweitern: nicht nur Web-Apps, sondern auch Apps in App-Store-Qualität und Desktop-Software.
+
+**Geliefert:**
+- Neuer Abschnitt `src/components/Pricing.tsx` (`#preise`, direkt nach den Leistungen): drei Website-Pakete (Start ab 1.400 €, Business ab 4.500 € mit Badge „Empfehlung", Individuell/Shop ab 9.000 €), Laufende Betreuung (Website-Abo ab 129 €/Monat bei Einrichtung ab 490 € und 24 Monaten Laufzeit; Wartung Basis 59 €, Plus 129 €, Pro 249 € pro Monat), Software & Apps als drei Schritte (Workshop ab 950 €, wird angerechnet → Erste Version ab 8.000 € → Betreuung). Texte und Preise in `i18n.ts` unter `pricing` (Typ `Price`). Hinweiszeile `pricing.legal` (Kleinunternehmer-Hinweis, s. Nachtrag unten). Badge bewusst „Empfehlung", nicht „Am häufigsten gewählt" (ohne Kunden wäre das unwahr).
+- Die Buttons füllen das Buchungsformular vor: `src/lib/bookingPrefill.ts` (Window-Event) und `applyPrefill()` in `Booking.tsx`. Regel: Die Leistung wird ergänzt, nicht ersetzt; die Nachricht wird nur ersetzt, solange sie leer ist oder noch unser eigener Vorfülltext — selbst getippter Text bleibt. Im Browser durchgeklickt (Business → Start → eigener Text → Business).
+- Budget-Option „Monatlich (Abo/Wartung)" ergänzt.
+- Menüpunkt „Preise" zwischen Leistungen und Ablauf, Footer-Link „Pakete & Preise". Bei 1024 px brach „Beratung buchen" sonst um → Menü-Links dort `px-3` (ab `xl` wieder `px-4`), CTA `whitespace-nowrap`.
+- Leistung 02 heißt jetzt **„Individualsoftware & Apps"**: Apps für iPhone & Android in App-Store-Qualität, Desktop-Software für Mac & Windows, Web-Apps/Kundenportale/interne Tools, Schnittstellen. Neue Glyphe (Desktop-Fenster neben Smartphone). Mitgezogen: Hero-Unterzeile, Philosophie-Satz, Studio-Fakten („Web · Apps · Software · KI"), Buchungsoption „Software & Apps", Footer, Title/Description/OG/JSON-LD.
+- Projektblock ausgeblendet: `proof.projects.items` ist leer, der Block rendert dann nicht. Die Struktur (Karten mit Art, Titel, Text, Tags, optionalem internem Link) bleibt in `Proof.tsx`; neue Einträge in `i18n.ts` lassen ihn wieder erscheinen. Die alten Entwürfe (LeadWerk, diese Website, Fragebogen) sind in Phase 21 beschrieben.
+
+**Nachtrag (USt):** Nick ist **Kleinunternehmer (§ 19 UStG)**. `pricing.legal` lautet jetzt „Alle Preise sind Endpreise. Gemäß § 19 UStG (Kleinunternehmerregelung) wird keine Umsatzsteuer berechnet." Der Satz „richtet sich an Unternehmen und Selbstständige" ist entfallen: Er war nur nötig, um Nettopreise zeigen zu dürfen; Endpreise sind auch gegenüber Privatkunden korrekt (PAngV). Grenzen seit 2025: mehr als 25.000 € Nettoumsatz in einem Jahr → ab dem Folgejahr umsatzsteuerpflichtig (im Gründungsjahr sofort); mehr als 100.000 € im laufenden Jahr → sofort. Dann müssen Preise, `pricing.legal` und Rechnungen angepasst werden (Kommentar dazu in `i18n.ts`).
+
+**Offen:** Preise für Automatisierung & KI (bewusst noch keine); Gründer-Bio nennt weiterhin LeadWerk; Porträtfoto und LinkedIn-URL.
+
+**Verifikation:** `npm run build` grün; im Browser bei 1280, 1024 und 375 px geprüft (Preisabschnitt, Menü, Vorfüll-Logik, kein horizontales Scrollen). Hinweis für künftige Sessions: Die Vorschau lief nur mit ~3 Bildern/Sekunde — Reveal-Animationen brauchen dort mehrere Sekunden, Screenshots also erst nach Wartezeit bewerten.
+
+### Phase 23 — Wartung und Website-Abo neu geschnitten (01.12.2026)
+**Gewollt:** Nick: Plus und Pro boten zu wenig für den Preis; das Website-Abo war vage und kostete zufällig dasselbe wie Plus; unklar, ob die Pakete Wartung enthalten.
+
+**Geliefert (Preise in `i18n.ts` → `pricing`, Layout in `Pricing.tsx`):**
+- **Jedes Website-Paket enthält 3 Monate Wartung.** Darunter der Satz: danach weiter betreut ab 59 €/Monat oder selbst übernehmen, „Sie gehört so oder so Ihnen" (passt zur Garantie „Sie besitzen alles").
+- **Wartung als eigene Kartenreihe**, jede Stufe enthält die vorige: Basis 59 € (unverändert: Updates & Sicherheits-Patches, Backups, Erreichbarkeit) · Plus 129 € (+ 2 Std. Änderungen/Monat, Monatsbericht zu Erreichbarkeit/Ladezeit/Google-Sichtbarkeit, Pflege des Google-Unternehmensprofils) · Pro 249 € (+ 5 Std./Monat, kleine Änderungen binnen 2 Werktagen, monatliches 30-Min.-Gespräch, laufende Verbesserung von Ladezeit/SEO/Anfrage-Strecke). Nicht genutzte Stunden gehen in den Folgemonat über. Jede Karte hat einen eigenen „Anfragen"-Button (Vorfülltext nennt die Stufe).
+- **Website-Abo konkret:** 99 €/Monat (statt 129 €) + 490 € Einrichtung, 24 Monate = Website im Umfang des Start-Pakets + Domain, Hosting & SSL + Wartung Basis; nach 24 Monaten gehört die Website dem Kunden. Rechnung: 24 × 99 + 490 = 2.866 € gegenüber Start 1.400 € + 21 Monate Basis ≈ 2.640 € — kleiner Aufpreis für die fehlende Anzahlung. Größere Websites im Abo auf Anfrage.
+
+**Verifikation:** `npm run build` grün; Browser 1280 px: alle drei Reihen, Paket-Zeilen und Hinweis geprüft.
+
+**Nachtrag (gleicher Tag, Nicks Entscheidungen):**
+- **Website-Abo jetzt 119 €/Monat** (statt 99 €). Neue Rechnung: 24 × 119 + 490 = 3.346 € gegenüber ≈ 2.640 € beim Kauf, also rund 700 € Aufpreis für die fehlende Anzahlung.
+- **Stunden-Übertrag nur einen Monat:** nicht genutzte Stunden gelten noch im Folgemonat, danach verfallen sie. Kein Ansparen über mehrere Monate.
+- **Basis klar als technische Pflege:** Punkt heißt jetzt „Technische Updates & Sicherheits-Patches"; jede Wartungsstufe hat eine Kurzbeschreibung (`care.plans[].desc`); der Hinweis unter den Karten sagt, dass Änderungen an Inhalten oder Gestaltung nur über die Stunden von Plus und Pro laufen. Grund: Niemand soll glauben, für 59 € werde die Website überarbeitet.
+- **Neu: „Überarbeitung bestehender Websites", einmalig 300 – 2.500 €** (`pricing.rework`, breite Karte unter der Wartung, Button füllt die Anfrage vor). Preis je nach Zustand, wird vor Beginn genannt; ist ein Neubau günstiger, sagen wir es. Fremde Websites sehen wir uns vor der Wartung an (Satz in `care.sub`).
+- Geprüft: Build grün; Browser 1280 px und 375 px, kein horizontaler Überlauf; Button wählt „Website" im Buchungsformular.
+
 ---
 
 ## 3. Architektur-Entscheidungen & Warum (Kurzreferenz)
@@ -175,6 +246,9 @@ Marketing- und Buchungswebsite für **NovaStack** (novastackstudio.de), das Köl
 | GA4 aktiv, aber nur via Consent-Gate geladen | Kein rohes `<script>`-Tag in `index.html`, sonst wäre die Cookie-Banner-Zusage gebrochen |
 | Cloudflare **Workers** (Static Assets) statt „Pages" | Vom Dashboard so angelegt; `wrangler.toml` mit `[assets] directory = "dist"` umgeht Vite-6-Zwang der Auto-Konfiguration |
 | Domain-Registrierung bleibt bei INWX, nur DNS bei Cloudflare | `.de`-Domains sind bei Cloudflare nicht als Registrar transferierbar (DENIC-Policy) — braucht man auch nicht, DNS-Zone reicht |
+| `run_worker_first = true` + `not_found_handling = "404-page"` | Nur so gelten Weiterleitungen und Security-Header für *jede* Antwort; ohne `run_worker_first` liefert Cloudflare passende Dateien (inkl. `/` → `index.html`) direkt aus, am Worker vorbei. Preis: jede Datei-Anfrage zählt als Worker-Request (Free-Plan 100.000/Tag, reicht für Tausende Seitenaufrufe täglich) |
+| Seitenliste zweimal: `SPA_ROUTES` im Worker + Routing in `App.tsx` | Der Worker muss vor dem Laden der App wissen, welche Pfade Seiten sind (200) und welche nicht (404). **Neue Seite → an beiden Stellen eintragen**, sonst antwortet sie mit 404 |
+| Weiterleitungen im Worker statt nur in Cloudflare-Einstellungen | Steht im Code (versioniert, lokal testbar). „Always Use HTTPS" im Dashboard kann zusätzlich an, schadet nicht |
 
 **Dateien-Landkarte:** Inhalte/Übersetzungen → `src/content/i18n.ts` · Design-Tokens/Glas → `src/index.css` + `tailwind.config.js` · Consent → `src/lib/ConsentContext.tsx`, `src/lib/analytics.ts`, `src/components/CookieBanner.tsx` · Formular-Versand → `src/lib/submitBooking.ts`, `src/lib/questionnaire.ts` · Fragebogen (`/fragebogen`) → `src/content/fragebogen.ts`, `src/components/Fragebogen.tsx`, `src/lib/submitFragebogen.ts`, `functions/api/fragebogen.ts` · Wortmark (inkl. „s"-Glyph) → `src/components/Wordmark.tsx` · Smooth Scroll → `src/lib/smoothScroll.ts` · Deploy-Config → `wrangler.toml`.
 
@@ -183,6 +257,12 @@ Marketing- und Buchungswebsite für **NovaStack** (novastackstudio.de), das Köl
 ## 4. Offene Punkte (Stand 11.07.2026, nach Phase 19)
 
 **Launch-Blocker: keine mehr offen.** 🎉 Alle bekannten rechtlichen/funktionalen Blocker sind erledigt und live verifiziert.
+
+**Aus Phase 20 (01.12.2026):**
+- Technik-Härtung deployen und live prüfen (s. Phase 20, „Offen").
+- `decidePath()` in `worker/index.ts`: Regel für Beinahe-Treffer festlegen (TODO Nick).
+- Projekt aus dem iCloud-Ordner verschieben.
+- Business-Review umsetzen: Angebot und Positionierung (Individualsoftware fehlt auf der Seite), Referenzen, Preise, Prerendering für Such- und KI-Crawler — Details im Bericht (Link in Phase 20).
 
 **Erledigt (Phase 17–19):**
 - ~~Impressum & Datenschutzerklärung~~ → live unter `/impressum` und `/datenschutz`, inkl. Abschnitt zum Fragebogen. Details Phase 17/19.
@@ -206,6 +286,10 @@ Marketing- und Buchungswebsite für **NovaStack** (novastackstudio.de), das Köl
 
 **Dev-Server „wedged"** (mehrfach passiert): Vite meldet `ready` und bindet den Port, beantwortet aber keine Requests (`ERR_CONNECTION_TIMED_OUT`/`ECONNRESET`). Einmal klar durch System-Überlastung (Swap 14 GB voll, Load ~10, Time-Machine-Backup parallel), trat aber auch auf frisch neugestartetem Rechner auf.
 → **Fix:** `lsof -ti tcp:5173 | xargs kill -9`, Port frei prüfen, Preview neu starten; ggf. 2–3-mal. Bei Verdacht auf Systemlast: `uptime` + `sysctl vm.swapusage` prüfen; im Zweifel Mac neu starten.
+→ **Wahrscheinliche Hauptursache (gefunden 01.12.2026): iCloud lagert Projektdateien aus** (s. Phase 20). Prüfen: `find . -path ./.git -prune -o -flags +dataless -print | wc -l` (Ergebnis > 0 = ausgelagert). Sofort-Fix: `find node_modules -flags +dataless -print0 | xargs -0 -P 32 -n 25 cat > /dev/null` (lädt alles parallel herunter, ca. 2–3 Min.). Dauerhaft: Projekt aus dem iCloud-Ordner verschieben.
+
+**Git zeigt alle Dateien als gelöscht und zugleich als untracked:** `.git/index` fehlt (abgebrochene Git-Operation oder iCloud-Eingriff), oft liegt ein altes `.git/index.lock` daneben.
+→ **Fix:** prüfen, dass kein Git-Prozess läuft (`pgrep -fl git`); dann Lock wegsichern und `git reset` (baut den Index aus `HEAD` neu, Dateien bleiben unberührt). Vorher sicherstellen, dass das Arbeitsverzeichnis keine ungesicherten Änderungen enthält.
 
 **Preview-Screenshots einfrieren:** Der Headless-Preview-Tab ist meist `hidden` → `requestAnimationFrame` friert ein → framer-motion-Animationen (auch AnimatePresence-Übergänge) bleiben mitten im Zustand stecken; Screenshots zeigen eingefrorene/veraltete Frames, teils Geister-Überlagerungen, die im echten Browser nicht existieren.
 → **Verifikation stattdessen per DOM/Computed-Styles**; Screenshots nur als Ergänzung werten. Im echten Browser ist alles korrekt.

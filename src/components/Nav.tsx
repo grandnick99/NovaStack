@@ -7,6 +7,24 @@ import Wordmark from "./Wordmark";
 import ThemeToggle from "./ThemeToggle";
 import LangToggle from "./LangToggle";
 import { EASE } from "../lib/motion";
+import { CONTACT } from "../content/contact";
+
+function PhoneIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5.5 3.5h3l1.5 4-2 1.25a11 11 0 0 0 5.25 5.25L14.5 12l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2Z" />
+    </svg>
+  );
+}
 
 function MiniMark({ className }: { className?: string }) {
   return (
@@ -71,6 +89,7 @@ export default function Nav() {
   const links = [
     { label: t.philosophy.label, id: "philosophie" },
     { label: t.nav.services, id: "leistungen" },
+    { label: t.nav.prices, id: "preise" },
     { label: t.approach.label, id: "arbeitsweise" },
     { label: t.nav.about, id: "studio" },
     { label: t.nav.proof, id: "referenzen" },
@@ -154,7 +173,7 @@ export default function Nav() {
                 <button
                   key={l.id}
                   onClick={() => go(l.id)}
-                  className="rounded-full px-4 py-2 font-grotesk text-sm text-paper/70 transition-colors duration-200 hover:bg-nova-sky/[0.06] hover:text-paper"
+                  className="rounded-full px-3 py-2 font-grotesk text-sm text-paper/70 transition-colors duration-200 hover:bg-nova-sky/[0.06] hover:text-paper xl:px-4"
                 >
                   {l.label}
                 </button>
@@ -166,13 +185,21 @@ export default function Nav() {
               <button
                 onClick={() => go("termin")}
                 className={cx(
-                  "btn-primary sheen-mask hidden md:inline-flex",
+                  "btn-primary sheen-mask hidden whitespace-nowrap md:inline-flex",
                   !pastHero && "btn-quiet",
                   flashing && "btn-flash",
                 )}
               >
                 {t.nav.cta}
               </button>
+              {/* Phones: one tap to call, where the booking button doesn't fit */}
+              <a
+                href={CONTACT.phoneHref}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-nova-sky/15 bg-nova-sky/[0.04] text-paper md:hidden"
+                aria-label={`${t.nav.call}: ${CONTACT.phone}`}
+              >
+                <PhoneIcon className="h-[18px] w-[18px]" />
+              </a>
               <button
                 onClick={() => setOpen((v) => !v)}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-nova-sky/15 bg-nova-sky/[0.04] lg:hidden"
@@ -236,7 +263,17 @@ export default function Nav() {
                   </button>
                 ))}
               </div>
-              <div className="mt-6 flex items-center gap-3">
+              <a
+                href={CONTACT.phoneHref}
+                className="mt-6 flex items-center justify-between rounded-2xl border border-nova-sky/15 bg-nova-sky/[0.04] px-4 py-3 font-grotesk text-paper"
+              >
+                <span className="flex items-center gap-3">
+                  <PhoneIcon className="h-[18px] w-[18px] text-nova-sky" />
+                  {t.nav.call}
+                </span>
+                <span className="text-paper/70">{CONTACT.phone}</span>
+              </a>
+              <div className="mt-4 flex items-center gap-3">
                 <LangToggle />
                 <ThemeToggle />
                 <button onClick={() => go("termin")} className="btn-primary ml-auto flex-1">

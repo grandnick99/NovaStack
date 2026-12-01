@@ -3,6 +3,16 @@ import { useLang } from "../lib/LangContext";
 import SectionLabel from "./ui/SectionLabel";
 import Reveal from "./ui/Reveal";
 
+/**
+ * Founder portrait. Put the image in public/team/ and set the path, e.g.
+ * "/team/nicolas-grandezka.webp" (square, at least 192×192 px). Until then
+ * the initials show.
+ */
+const FOUNDER_PHOTO: string | null = null;
+
+/** Full LinkedIn profile URL; the link stays hidden while this is null. */
+const FOUNDER_LINKEDIN: string | null = null;
+
 function planePoints(cx: number, cy: number, w: number, h: number) {
   return `${cx},${cy - h} ${cx + w},${cy} ${cx},${cy + h} ${cx - w},${cy}`;
 }
@@ -135,17 +145,42 @@ export default function About() {
               </p>
             </Reveal>
 
-            {/* Founder */}
+            {/* Founder: portrait (initials until FOUNDER_PHOTO is set), a short
+                bio in the founder's voice, LinkedIn once FOUNDER_LINKEDIN is set */}
             <Reveal delay={0.2} className="md:mt-auto">
-              <div className="mt-10 flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl glass">
-                  <span className="font-display text-lg font-extrabold text-paper">NG</span>
-                </div>
-                <div>
-                  <p className="font-grotesk text-base font-medium text-paper">
-                    {a.founder.name}
-                  </p>
+              <div className="glass relative -mx-4 mt-10 flex flex-col gap-5 rounded-slab px-4 py-6 sm:flex-row sm:items-start md:mx-0 md:px-6">
+                {FOUNDER_PHOTO ? (
+                  <img
+                    src={FOUNDER_PHOTO}
+                    alt={a.founder.name}
+                    width={96}
+                    height={96}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-24 w-24 flex-none rounded-2xl object-cover"
+                  />
+                ) : (
+                  <div className="glass-lit flex h-24 w-24 flex-none items-center justify-center rounded-2xl" aria-hidden>
+                    <span className="font-display text-2xl font-extrabold text-paper">NG</span>
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="font-grotesk text-base font-medium text-paper">{a.founder.name}</p>
                   <p className="text-sm text-paper/50">{a.founder.role}</p>
+                  <p className="mt-3 max-w-prose text-pretty text-sm leading-relaxed text-paper/70">
+                    {a.founder.bio}
+                  </p>
+                  {FOUNDER_LINKEDIN && (
+                    <a
+                      href={FOUNDER_LINKEDIN}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex items-center gap-1.5 font-grotesk text-sm text-nova-sky transition-colors hover:text-paper"
+                    >
+                      {a.founder.linkedin}
+                      <span aria-hidden>↗</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </Reveal>
