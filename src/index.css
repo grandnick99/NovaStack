@@ -264,6 +264,21 @@
       0 50px 120px -50px var(--glasslit-shadow);
   }
 
+  /* Große Inhaltsflächen im Dunkelmodus: ein schwebender Schleier statt eines
+     gezeichneten Rechtecks. Seiten- und Unterkante lösen sich auf, nur oben
+     bleibt die Lichtkante — ein umlaufender Rahmen lässt Karten auf dunklem
+     Grund billig wirken. Bewusst nur für .rounded-slab: kleine Flächen
+     (Schritt-Badges, Nav-Leiste) brauchen ihre Kante, um lesbar zu bleiben.
+     Der helle Modus behält das milchige Marken-Glas unverändert. */
+  :root:not([data-theme="light"]) .glass.rounded-slab {
+    background: linear-gradient(180deg, rgba(20, 34, 72, 0.34) 0%, rgba(7, 12, 30, 0.5) 100%);
+    border-color: transparent;
+    border-top-color: rgba(188, 214, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(188, 214, 255, 0.24),
+      0 40px 90px -50px rgba(0, 0, 0, 0.9);
+  }
+
   /* Liquid-glass slab used for the stacking service cards: translucent, with a
      deep backdrop blur, a bright specular top edge, an inner sheen and a soft
      sense of thickness — so the material reads as glass, not a solid panel. */
@@ -337,26 +352,60 @@
     transform: translateY(1px) scale(0.99);
   }
 
+  /* Der Knopf bekommt seine Tiefe aus einer echten Körperlichkeit, nicht aus
+     dem Schein: Lichtkante oben, Fase unten, Haarlinie als Kante und ein
+     enger Kontaktschatten. Der farbige Schein liegt obendrauf — er trägt im
+     Dunkelmodus, verschwindet auf hellem Grund aber fast, weshalb er die
+     Tiefe nicht allein tragen darf (vorher sah der Knopf hell genau deshalb
+     flach aus). */
   .btn-primary {
     @apply btn px-6 py-3 text-ink-900;
-    background: linear-gradient(180deg, #8fbcf5 0%, #5e98e6 48%, #3a74cc 100%);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%),
+      linear-gradient(180deg, #9cc5f8 0%, #5e98e6 52%, #2f67bd 100%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      inset 0 -2px 0 rgba(9, 35, 138, 0.5),
-      0 0 28px 6px rgba(94, 152, 230, 0.52),
-      0 0 56px 12px rgba(58, 116, 204, 0.28),
-      0 12px 32px -12px rgba(58, 116, 204, 0.72),
-      0 -12px 32px -12px rgba(58, 116, 204, 0.48);
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      inset 0 -2px 0 rgba(9, 35, 138, 0.42),
+      inset 0 0 0 1px rgba(47, 103, 189, 0.38),
+      0 1px 2px rgba(9, 25, 70, 0.28),
+      0 8px 18px -8px rgba(26, 62, 135, 0.55),
+      0 18px 40px -18px rgba(26, 62, 135, 0.5),
+      0 0 26px -2px rgba(94, 152, 230, 0.3);
   }
   .btn-primary:hover {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0) 45%),
+      linear-gradient(180deg, #a8cefa 0%, #689fea 52%, #356fc7 100%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.65),
-      inset 0 -2px 0 rgba(9, 35, 138, 0.5),
-      0 0 36px 8px rgba(94, 152, 230, 0.70),
-      0 0 72px 16px rgba(58, 116, 204, 0.36),
-      0 14px 40px -14px rgba(58, 116, 204, 0.85),
-      0 -14px 40px -14px rgba(58, 116, 204, 0.60);
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -2px 0 rgba(9, 35, 138, 0.42),
+      inset 0 0 0 1px rgba(47, 103, 189, 0.42),
+      0 1px 2px rgba(9, 25, 70, 0.3),
+      0 12px 24px -8px rgba(26, 62, 135, 0.6),
+      0 26px 52px -20px rgba(26, 62, 135, 0.55),
+      0 0 34px 0 rgba(94, 152, 230, 0.42);
     transform: translateY(-1px);
+  }
+  /* Auf dunklem Grund darf der Schein wieder deutlich tragen. */
+  :root:not([data-theme="light"]) .btn-primary {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      inset 0 -2px 0 rgba(9, 35, 138, 0.42),
+      inset 0 0 0 1px rgba(47, 103, 189, 0.38),
+      0 1px 2px rgba(2, 6, 20, 0.5),
+      0 10px 24px -10px rgba(2, 6, 20, 0.7),
+      0 0 30px 2px rgba(94, 152, 230, 0.45),
+      0 0 64px 10px rgba(58, 116, 204, 0.26);
+  }
+  :root:not([data-theme="light"]) .btn-primary:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -2px 0 rgba(9, 35, 138, 0.42),
+      inset 0 0 0 1px rgba(47, 103, 189, 0.42),
+      0 1px 2px rgba(2, 6, 20, 0.5),
+      0 14px 30px -12px rgba(2, 6, 20, 0.75),
+      0 0 40px 4px rgba(94, 152, 230, 0.6),
+      0 0 80px 16px rgba(58, 116, 204, 0.34);
   }
   .btn-primary:active {
     transform: translateY(1px) scale(0.96);
@@ -385,11 +434,55 @@
      .btn-primary) flips it to the bright gradient + dark text + glow. */
   .btn-primary.btn-quiet,
   .btn-primary.btn-quiet:hover {
-    background: linear-gradient(180deg, #243f7c 0%, #16284f 100%);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 48%),
+      linear-gradient(180deg, #2c4a8e 0%, #16284f 100%);
     color: #e8f0fd;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 10px 24px -16px rgba(4, 10, 30, 0.7);
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+      inset 0 0 0 1px rgba(120, 160, 235, 0.2),
+      0 1px 2px rgba(4, 10, 30, 0.35),
+      0 10px 22px -10px rgba(4, 10, 30, 0.55);
+  }
+  .btn-primary.btn-quiet:hover {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 48%),
+      linear-gradient(180deg, #33559c 0%, #1a3060 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+      inset 0 0 0 1px rgba(120, 160, 235, 0.28),
+      0 1px 2px rgba(4, 10, 30, 0.35),
+      0 14px 28px -12px rgba(4, 10, 30, 0.6);
+  }
+
+  /* Hell: derselbe dunkle Füllwert wäre hier das Lauteste auf dem Schirm.
+     "Leise" misst sich am Hintergrund — auf hellem Grund also eine helle
+     Pille mit dunkler Schrift, Lichtkante und Kontaktschatten. Beim
+     Einschalten (.btn-primary allein) springt sie auf das blaue Verlauf-
+     Gesicht um, genau wie im Dunkelmodus. (btn-quiet-hell) */
+  [data-theme="light"] .btn-primary.btn-quiet,
+  [data-theme="light"] .btn-primary.btn-quiet:hover {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(243, 247, 255, 0.78) 100%);
+    color: #16233f;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 0 rgba(30, 58, 120, 0.1),
+      inset 0 0 0 1px rgba(47, 103, 189, 0.22),
+      0 1px 2px rgba(20, 40, 90, 0.1),
+      0 8px 18px -10px rgba(20, 40, 90, 0.24);
+  }
+  [data-theme="light"] .btn-primary.btn-quiet:hover {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(236, 243, 255, 0.9) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 0 rgba(30, 58, 120, 0.12),
+      inset 0 0 0 1px rgba(47, 103, 189, 0.32),
+      0 1px 2px rgba(20, 40, 90, 0.12),
+      0 12px 24px -10px rgba(20, 40, 90, 0.3);
   }
 
   /* One-shot "power on" flash: quick old-lamp flicker, then settles to normal. */
@@ -522,4 +615,18 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Dienst-Illustration "Automatisierung & KI": kleine Datenpulse laufen vom
+   Kern zu den Agenten. Ohne Bewegungswunsch steht das Netz still. */
+.svc-pulse {
+  stroke-dasharray: 7 62;
+  stroke-dashoffset: 69;
+  animation: svc-pulse 2.4s linear infinite;
+}
+@keyframes svc-pulse {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-pulse { animation: none; opacity: 0; }
 }

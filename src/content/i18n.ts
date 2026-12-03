@@ -593,7 +593,6 @@ const de: Dict = {
         links: [
           { label: "Über uns", href: "#studio" },
           { label: "Ablauf", href: "#arbeitsweise" },
-          { label: "Referenzen", href: "#referenzen" },
         ],
       },
     ],
@@ -1002,7 +1001,6 @@ const en: Dict = {
         links: [
           { label: "About", href: "#studio" },
           { label: "Approach", href: "#arbeitsweise" },
-          { label: "Proof", href: "#referenzen" },
         ],
       },
     ],

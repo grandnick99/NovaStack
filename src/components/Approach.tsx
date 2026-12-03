@@ -10,19 +10,21 @@ export default function Approach() {
   return (
     <section id="arbeitsweise" className="relative scroll-mt-24 py-[6vh]">
       <div className="shell">
-        <div className="grid gap-10 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-7">
-            <Reveal>
-              <SectionLabel>{t.approach.label}</SectionLabel>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <h2 className="mt-5 max-w-2xl font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-paper md:text-5xl">
-                {t.approach.title}
-              </h2>
-            </Reveal>
-          </div>
-          <Reveal delay={0.1} className="md:col-span-5">
-            <p className="text-pretty text-base leading-relaxed text-paper/60 md:text-lg">
+        {/* Kopf wie in Philosophie, Referenzen und Preise: Label, Überschrift,
+            Fließtext gestapelt. Vorher standen Überschrift und Fließtext
+            nebeneinander und waren unten bündig — wie sie zueinander standen,
+            hing dann allein davon ab, wie beide Texte umbrachen. */}
+        <div className="max-w-3xl">
+          <Reveal>
+            <SectionLabel>{t.approach.label}</SectionLabel>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2 className="mt-5 font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-paper md:text-5xl">
+              {t.approach.title}
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-paper/60 md:text-lg">
               {t.approach.sub}
             </p>
           </Reveal>
@@ -60,7 +62,10 @@ export default function Approach() {
         <div className="mt-14 grid gap-6 md:mt-20 md:grid-cols-2">
           {t.approach.method.map((m, i) => (
             <Reveal key={m.title} delay={0.05 + i * 0.08}>
-              <div className="glass-lit -mx-4 h-full rounded-slab px-4 py-7 md:mx-0 md:px-8 md:py-8">
+              {/* .glass statt .glass-lit: die Nachbarkarten in Referenzen und
+                  Preisen nutzen .glass — mit .glass-lit fielen genau diese
+                  beiden im hellen Modus aus der Reihe. */}
+              <div className="glass -mx-4 h-full rounded-slab px-4 py-7 md:mx-0 md:px-8 md:py-8">
                 <h3 className="font-display text-xl font-extrabold text-paper md:text-2xl">
                   {m.title}
                 </h3>

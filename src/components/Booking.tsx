@@ -90,6 +90,29 @@ function applyPrefill(form: FormState, prefill: BookingPrefill, previousPrefill:
   };
 }
 
+/**
+ * Häkchen als Pfad, nicht als Schriftzeichen. Das "✓" war je nach
+ * installierter Schrift unterschiedlich hoch, saß zu tief auf der Grundlinie
+ * und wurde im 20-px-Kreis unten abgeschnitten. Ein SVG sitzt immer mittig
+ * und skaliert exakt mit seiner Box.
+ */
+function CheckIcon({ className, strokeWidth = 3.2 }: { className: string; strokeWidth?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M5 12.5l4.8 4.8L19 7" />
+    </svg>
+  );
+}
+
 export default function Booking() {
   const { t } = useLang();
   const b = t.booking;
@@ -222,7 +245,7 @@ export default function Booking() {
                             : "border-nova-sky/15 text-paper/40",
                       )}
                     >
-                      {complete ? "✓" : i + 1}
+                      {complete ? <CheckIcon className="h-4 w-4" /> : i + 1}
                     </span>
                     <span
                       className={cx(
@@ -303,13 +326,13 @@ export default function Booking() {
                                       </span>
                                       <span
                                         className={cx(
-                                          "flex h-5 w-5 items-center justify-center rounded-full border text-[11px] transition-all duration-200",
+                                          "flex h-5 w-5 items-center justify-center rounded-full border transition-all duration-200",
                                           on
                                             ? "border-transparent bg-gradient-to-b from-[#cfe0fb] to-[#68a1eb] text-ink-900"
                                             : "border-nova-sky/30 text-transparent",
                                         )}
                                       >
-                                        ✓
+                                        <CheckIcon className="h-3 w-3" />
                                       </span>
                                     </span>
                                     <span className="mt-1 block text-xs text-paper/60">{opt.desc}</span>
@@ -662,9 +685,9 @@ function SuccessPanel({
           initial={{ scale: 0, rotate: -20 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ delay: 0.35, type: "spring", stiffness: 220, damping: 14 }}
-          className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-b from-[#6ee7b7] to-[#22c55e] text-2xl text-ink-900"
+          className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-b from-[#6ee7b7] to-[#22c55e] text-ink-900"
         >
-          ✓
+          <CheckIcon className="h-8 w-8" strokeWidth={2.4} />
         </motion.div>
       </div>
       <h3 className="mt-6 max-w-sm font-display text-2xl font-extrabold text-paper">

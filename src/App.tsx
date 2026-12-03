@@ -9,7 +9,6 @@ import Services from "./components/Services";
 import Pricing from "./components/Pricing";
 import Approach from "./components/Approach";
 import About from "./components/About";
-import Proof from "./components/Proof";
 import Booking from "./components/Booking";
 import Footer from "./components/Footer";
 import CookieBanner from "./components/CookieBanner";
@@ -86,7 +85,9 @@ export default function App() {
             <Pricing />
             <Approach />
             <About />
-            <Proof />
+            {/* Referenzen (components/Proof.tsx) ausgeblendet, bis es echte
+                Referenzen gibt — dann hier wieder einhängen, ebenso Nav- und
+                Footer-Link (#referenzen). */}
             <Booking />
           </main>
 

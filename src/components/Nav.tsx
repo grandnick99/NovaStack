@@ -92,7 +92,6 @@ export default function Nav() {
     { label: t.nav.prices, id: "preise" },
     { label: t.approach.label, id: "arbeitsweise" },
     { label: t.nav.about, id: "studio" },
-    { label: t.nav.proof, id: "referenzen" },
   ];
 
   const go = (id: string) => {
