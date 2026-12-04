@@ -81,7 +81,7 @@ export interface Dict {
     };
     /** One-time overhaul of an existing website; the price depends on its state */
     rework: { name: string; desc: string; price: Price; note: string; cta: string };
-    /** Website without upfront cost: Start package + Basis maintenance, paid monthly */
+    /** Website for a €490 setup fee plus a monthly fee (billed from go-live): Start package + Basis maintenance */
     abo: {
       name: string;
       tagline: string;
@@ -405,9 +405,9 @@ const de: Dict = {
     },
     abo: {
       name: "Website-Abo",
-      tagline: "Ihre Website ohne Anschaffungskosten: Sie zahlen monatlich statt auf einmal.",
+      tagline: "Kleiner Einstieg statt großer Anschaffung: einmalig 490 € Einrichtung, danach ein fester Monatsbetrag.",
       price: { amount: "119 €", per: "/ Monat" },
-      terms: "plus 490 € Einrichtung · 24 Monate Laufzeit",
+      terms: "plus 490 € Einrichtung · Monatsbetrag ab Livegang · 24 Monate Laufzeit",
       features: [
         "Website im Umfang des Start-Pakets",
         "Domain, Hosting & SSL inklusive",
@@ -814,9 +814,9 @@ const en: Dict = {
     },
     abo: {
       name: "Website subscription",
-      tagline: "Your website without upfront cost: you pay monthly instead of all at once.",
+      tagline: "A small start instead of a big purchase: a one-time €490 setup, then a fixed monthly fee.",
       price: { amount: "€119", per: "/ month" },
-      terms: "plus €490 setup · 24-month term",
+      terms: "plus €490 setup · monthly fee from go-live · 24-month term",
       features: [
         "A website on the scale of the Start package",
         "Domain, hosting & SSL included",

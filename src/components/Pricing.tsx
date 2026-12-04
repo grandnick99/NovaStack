@@ -216,7 +216,7 @@ export default function Pricing() {
           </article>
         </Reveal>
 
-        {/* Row 3: the subscription (no upfront cost) and software (no fixed package) */}
+        {/* Row 3: the subscription (small setup fee, then monthly) and software (no fixed package) */}
         <div className="mt-14 grid gap-5 lg:grid-cols-2">
           <Reveal>
             <article className="glass relative -mx-4 flex h-full flex-col rounded-slab px-4 py-7 sm:mx-0 sm:px-7">
