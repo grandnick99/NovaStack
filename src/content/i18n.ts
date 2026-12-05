@@ -394,7 +394,7 @@ const de: Dict = {
           ],
         },
       ],
-      note: "Basis ist die technische Pflege. Änderungen an Inhalten oder Gestaltung erledigen wir in den Stunden von Plus und Pro. Nicht genutzte Stunden können Sie noch im Folgemonat nutzen, danach verfallen sie.",
+      note: "Basis ist die technische Pflege. Änderungen an Inhalten oder Gestaltung erledigen wir in den Stunden von Plus und Pro. Nicht genutzte Stunden können Sie noch im Folgemonat nutzen, danach verfallen sie. Was darüber hinausgeht, berechnen wir mit 95 € pro Stunde, abgerechnet in 15-Minuten-Schritten.",
     },
     rework: {
       name: "Überarbeitung bestehender Websites",
@@ -803,7 +803,7 @@ const en: Dict = {
           ],
         },
       ],
-      note: "Basic is technical upkeep. Changes to content or design come out of the hours in Plus and Pro. Unused hours can still be used the following month, then they expire.",
+      note: "Basic is technical upkeep. Changes to content or design come out of the hours in Plus and Pro. Unused hours can still be used the following month, then they expire. Anything beyond that is billed at €95 per hour, in 15-minute steps.",
     },
     rework: {
       name: "Overhaul of an existing website",
